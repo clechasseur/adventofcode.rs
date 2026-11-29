@@ -1,4 +1,6 @@
-//! Defines a stack wrapper used by the [`Forth`](crate::Forth) interpreter.
+//! Defines a stack wrapper used by the [`Forth`] interpreter.
+//!
+//! [`Forth`]: forth::Forth
 
 use std::ops::Deref;
 
@@ -22,7 +24,7 @@ impl Stack {
 
     /// Returns the [`Value`] at the top of the stack without removing it.
     ///
-    /// # Errors
+    /// ## Errors
     ///
     /// - [`Error::StackUnderflow`] - the stack is empty.
     pub fn peek(&self) -> forth::Result<Value> {
@@ -39,7 +41,7 @@ impl Stack {
 
     /// Removes the [`Value`] at the top of the stack and returns it.
     ///
-    /// # Errors
+    /// ## Errors
     ///
     /// [`Error::StackUnderflow`] - the stack is empty.
     pub fn pop(&mut self) -> forth::Result<Value> {

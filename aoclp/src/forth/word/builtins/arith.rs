@@ -1,5 +1,3 @@
-//! Definition of built-in arithmetic Forth words, like `+`.
-
 use crate::forth;
 use crate::forth::stack::Stack;
 use crate::forth::word::Words;
@@ -21,54 +19,15 @@ macro_rules! arith_op {
 }
 
 arith_op! {
-    /// Implementation of the `+` Forth word.
-    ///
-    /// Pops two [`Value`]s from the stack, adds them together and pushes the result to the stack.
-    ///
-    /// # Errors
-    ///
-    /// - [`Error::StackUnderflow`] - the stack does not have two values.
-    ///
-    /// [`Value`]: crate::Value
     pub plus(+);
 }
 arith_op! {
-    /// Implementation of the `-` Forth word.
-    ///
-    /// Pops two [`Value`]s from the stack, subtract them and pushes the result to the stack. (The
-    /// first value popped will be subtracted from the second value popped.)
-    ///
-    /// # Errors
-    ///
-    /// - [`Error::StackUnderflow`] - the stack does not have two values.
-    ///
-    /// [`Value`]: crate::Value
     pub minus(-);
 }
 arith_op! {
-    /// Implementation of the `*` Forth word.
-    ///
-    /// Pops two [`Value`]s from the stack, multiplies them together and pushes the result to the stack.
-    ///
-    /// # Errors
-    ///
-    /// - [`Error::StackUnderflow`] - the stack does not have two values.
-    ///
-    /// [`Value`]: crate::Value
     pub times(*);
 }
 
-/// Implementation of the `/` Forth word.
-///
-/// Pops the denominator then the numerator from the stack, divides the numerator by the denominator
-/// and pushes the result to the stack.
-///
-/// # Errors
-///
-/// - [`Error::StackUnderflow`] - the stack does not have two values.
-/// - [`Error::DivisionByZero`] - the denominator is 0.
-///
-/// [`Value`]: crate::Value
 pub fn quot(stack: &mut Stack, _dictionary: &Words) -> forth::Result<()> {
     let den = stack.pop()?;
     let num = stack.pop()?;

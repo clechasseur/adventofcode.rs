@@ -1,11 +1,8 @@
-//! Definition of built-in Forth words.
-
 pub mod arith;
 pub mod stack;
 
 use crate::forth::word::{Words, wrap_fn_word};
 
-/// Adds all built-in [`Word`](crate::word::Word) to the given [word map](Words).
 pub fn add_builtin_words(words: &mut Words) {
     words.insert("+".into(), wrap_fn_word(arith::plus));
     words.insert("-".into(), wrap_fn_word(arith::minus));
