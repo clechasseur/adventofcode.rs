@@ -47,6 +47,10 @@ impl Stack {
     pub fn pop(&mut self) -> forth::Result<Value> {
         self.values.pop().ok_or(forth::Error::StackUnderflow)
     }
+
+    pub(crate) fn clear(&mut self) {
+        self.values.clear();
+    }
 }
 
 impl Deref for Stack {

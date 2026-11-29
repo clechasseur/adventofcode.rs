@@ -155,6 +155,13 @@ impl Forth {
         &self.stack
     }
 
+    /// Clears the interpreter's [`stack`].
+    ///
+    /// [`stack`]: Self::stack
+    pub fn clear_stack(&mut self) {
+        self.stack.clear();
+    }
+
     /// Adds a word to the interpreter's dictionary. The given function will be called when
     /// the word is processed by the interpreter.
     ///
