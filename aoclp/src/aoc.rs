@@ -159,6 +159,7 @@ pub struct PuzzleId {
 ///
 /// [`for_puzzle`]: Self::for_puzzle
 /// [`into_string`]: Self::into_string
+/// [`for_example`]: Self::for_example
 /// [these instructions]: https://github.com/clechasseur/aocf/blob/efe2bdef7c90735f5ffd1f4370f54d6817b9c9ba/cookie.md
 /// [`AOCLP_AOC_SESSION`]: AOC_SESSION_ENV_VAR
 /// [`session`]: Self::session
@@ -304,6 +305,7 @@ impl<'a> Input<'a> {
     /// methods like [`into_string`] call this to get the data, which means it
     /// will be fetched automatically.
     ///
+    /// [`try_get`]: Self::try_get
     /// [`into_string`]: Self::into_string
     pub fn get(self) -> Self {
         self.try_get().expect("failed to get AOC puzzle input")

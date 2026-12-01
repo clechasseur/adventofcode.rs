@@ -65,6 +65,8 @@ impl Words {
     /// ## Errors
     ///
     /// - [`Error::UnknownWord`] - Word is not in the dictionary.
+    ///
+    /// [`Error::UnknownWord`]: forth::Error::UnknownWord
     pub fn get<Q>(&self, word: &Q) -> forth::Result<WordRc>
     where
         String: Borrow<Q>,
@@ -84,8 +86,6 @@ where
     /// Implementation of [`Word`] for a function with the same signature as [`Word::call`].
     ///
     /// Will be used to define built-in words like `+`, `DUP`, etc.
-    ///
-    /// To create, use [`wrap_fn_word`].
     fn call(&self, stack: &mut Stack, dictionary: &Words) -> forth::Result<()> {
         self(stack, dictionary)
     }

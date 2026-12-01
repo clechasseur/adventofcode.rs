@@ -46,7 +46,7 @@ where
 {
     /// Casts this [`Pt3d`] to another numeric type.
     ///
-    /// # Examples
+    /// # Example
     ///
     /// ```
     /// use aoclp::positioning::pt_3d::Pt3d;

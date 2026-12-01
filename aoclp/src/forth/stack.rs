@@ -27,6 +27,8 @@ impl Stack {
     /// ## Errors
     ///
     /// - [`Error::StackUnderflow`] - the stack is empty.
+    ///
+    /// [`Error::StackUnderflow`]: forth::Error::StackUnderflow
     pub fn peek(&self) -> forth::Result<Value> {
         self.values
             .last()
@@ -44,6 +46,8 @@ impl Stack {
     /// ## Errors
     ///
     /// [`Error::StackUnderflow`] - the stack is empty.
+    ///
+    /// [`Error::StackUnderflow`]: forth::Error::StackUnderflow
     pub fn pop(&mut self) -> forth::Result<Value> {
         self.values.pop().ok_or(forth::Error::StackUnderflow)
     }

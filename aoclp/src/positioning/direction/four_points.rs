@@ -1,3 +1,5 @@
+//! Defines [`Direction4`], a enum representing movement in four possible directions.
+
 use std::ops::{Add, AddAssign, Neg, Sub, SubAssign};
 
 use strum::{Display, EnumCount, EnumIter, EnumProperty, FromRepr};
@@ -24,17 +26,25 @@ use crate::positioning::pt::Pt;
     EnumProperty,
 )]
 pub enum Direction4 {
+    /// →
     #[strum(props(emoji = "→"))]
     Right,
+
+    /// ↓
     #[strum(props(emoji = "↓"))]
     Down,
+
+    /// ←
     #[strum(props(emoji = "←"))]
     Left,
+
+    /// ↑
     #[strum(props(emoji = "↑"))]
     Up,
 }
 
 impl Direction4 {
+    /// Returns an "emoji" representing this direction (a single character).
     pub fn emoji(&self) -> char {
         self.get_str("emoji").unwrap().chars().next().unwrap()
     }

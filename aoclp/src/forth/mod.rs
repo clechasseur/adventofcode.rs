@@ -35,7 +35,7 @@ pub type Result<T, E = Error> = std::result::Result<T, E>;
 /// Then, the final result of the computation(s) can be checked by examining the interpreter's
 /// [`stack`].
 ///
-/// ## Examples
+/// ## Example
 ///
 /// ```
 /// # use aoclp::forth::Forth;
@@ -64,7 +64,7 @@ pub struct Forth {
 pub enum Error {
     /// An attempt was made to divide a number by zero.
     ///
-    /// ## Examples
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::forth;
@@ -78,7 +78,7 @@ pub enum Error {
     /// An operation required a certain number of values to be on the stack, but the stack didn't
     /// have enough values.
     ///
-    /// ## Examples
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::forth;
@@ -91,7 +91,7 @@ pub enum Error {
 
     /// An unknown word was specified.
     ///
-    /// ## Examples
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::forth;
@@ -111,7 +111,7 @@ pub enum Error {
     ///
     /// A custom word definition was not terminated properly.
     ///
-    /// ## Examples
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::forth;
@@ -167,7 +167,7 @@ impl Forth {
     ///
     /// If the word was already defined, its existing definition will be overwritten.
     ///
-    /// ## Examples
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::forth;
