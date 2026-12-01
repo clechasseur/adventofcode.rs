@@ -1,3 +1,7 @@
+//! Helpers dealing with fixed-size canvasses.
+//!
+//! See [`Canvas`].
+
 use std::array;
 use std::collections::HashMap;
 use std::fmt::Debug;
@@ -14,7 +18,8 @@ use crate::positioning::pt::{Pt, matrix_to_map};
 /// A fixed-size rectangular canvas in 2D space that can be rotated and flipped,
 /// stored in a matrix of arrays.
 ///
-/// If the type of canvas pieces `T` is `Copy`, operations should not incur any allocation or cloning.
+/// If the type of canvas pieces `T` is `Copy`, operations should not incur any allocation
+/// or cloning.
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Canvas<T, const W: usize, const H: usize = W>(pub [[T; W]; H]);
 
@@ -22,7 +27,7 @@ pub struct Canvas<T, const W: usize, const H: usize = W>(pub [[T; W]; H]);
 impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
     /// Creates a new [`Canvas`] from a two-dimensional matrix of fixed-size arrays.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -38,7 +43,7 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
 
     /// Creates a new [`Canvas`] from a two-dimensional matrix of pieces.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -48,8 +53,6 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
     /// let canvas = Canvas::from_matrix(matrix);
     /// assert_eq!([[1, 2, 3], [4, 5, 6]], canvas.0);
     /// ```
-    ///
-    /// [iterator]: Iterator
     pub fn from_matrix<IR, IT>(matrix: IR) -> Self
     where
         IR: IntoIterator<Item = IT>,
@@ -67,7 +70,7 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
     /// Creates a new [`Canvas`] from lines of text, using a closure to convert every `char`
     /// into a piece of canvas.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -96,7 +99,7 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
     /// Creates a new [`Canvas`] from lines of text, using a closure to convert every byte
     /// into a piece of canvas.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -124,7 +127,7 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
 
     /// Returns the width of the canvas.
     ///
-    /// # Examples
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -138,7 +141,7 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
 
     /// Returns the height of the canvas.
     ///
-    /// # Examples
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -152,7 +155,7 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
 
     /// Returns the number of pieces in the canvas ([width] multiplied by [height]).
     ///
-    /// # Examples
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -170,9 +173,7 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
     /// Returns an [iterator] that iterates the canvas' rows. Each row is itself an
     /// [iterator] that returns references to the canvas pieces.
     ///
-    /// [iterator]: DoubleEndedIterator
-    ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use std::convert::identity;
@@ -188,13 +189,15 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
     ///         .collect::<Vec<_>>()
     /// );
     /// ```
+    ///
+    /// [iterator]: DoubleEndedIterator
     pub fn iter(&self) -> impl DoubleEndedIterator<Item = impl DoubleEndedIterator<Item = &T>> {
         self.0.iter().map(|row| row.iter())
     }
 
     /// Flips the canvas horizontally.
     ///
-    /// # Examples
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -208,7 +211,7 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
 
     /// Flips this canvas vertically.
     ///
-    /// # Examples
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -228,7 +231,7 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
 
     /// Rotates this canvas 90 degrees to the left.
     ///
-    /// # Examples
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -242,7 +245,7 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
 
     /// Converts the canvas into an [iterator] of its columns, from left to right.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -271,12 +274,11 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
         cols.into_iter()
     }
 
-    /// Converts the canvas into a [map](HashMap) associating each canvas piece
-    /// to its corresponding [point](Pt).
+    /// Converts the canvas into a [map] associating each canvas piece to its corresponding [point].
     ///
     /// The top-left corner of the canvas is at position `(0, 0)`.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use std::collections::HashMap;
@@ -297,6 +299,9 @@ impl<T, const W: usize, const H: usize> Canvas<T, W, H> {
     ///     map,
     /// );
     /// ```
+    ///
+    /// [map]: HashMap
+    /// [point]: Pt
     pub fn into_map<PT>(self) -> HashMap<Pt<PT>, T>
     where
         PT: TryFrom<usize>,
@@ -313,7 +318,7 @@ where
 {
     /// Creates a new [`Canvas`] with every piece set to the same `value`.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -336,17 +341,17 @@ impl<T, const N: usize> Canvas<T, N, N>
 where
     T: Clone,
 {
-    /// Consumes the canvas and returns an [iterator](Iterator) of all possible 90-degrees
-    /// rotations of this canvas.
+    /// Consumes the canvas and returns an [iterator] of all possible 90-degrees rotations of
+    /// this canvas.
     ///
     /// The iterator's first element is this canvas. The other elements are generated by
-    /// repeatedly [rotating the canvas 90 degrees to the left](Self::rotate_left), cloning
-    /// the canvas pieces. The iterator always contains four (4) elements.
+    /// repeatedly [rotating the canvas 90 degrees to the left], cloning the canvas pieces.
+    /// The iterator always contains four (4) elements.
     ///
     /// Because the iterator needs to return the same type for all elements, this method requires
     /// the canvas to be square.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -360,22 +365,25 @@ where
     /// assert_eq!([[3, 1], [4, 2]], rotations.next().unwrap().0);
     /// assert!(rotations.next().is_none());
     /// ```
+    ///
+    /// [iterator]: Iterator
+    /// [rotating the canvas 90 degrees to the left]: Self::rotate_left
     pub fn into_rotations(self) -> impl Iterator<Item = Self> {
         successors(Some(self), |p| Some(p.clone().rotate_left())).take(4)
     }
 
-    /// Consumes the canvas and returns an [iterator](Iterator) of all variations of this canvas:
+    /// Consumes the canvas and returns an [iterator] of all variations of this canvas:
     /// flipped horizontally, vertically and rotated in all possible directions.
     ///
     /// Because the iterator needs to return the same type for all elements, this method requires
     /// the canvas to be square.
     ///
-    /// # Notes
+    /// ## Notes
     ///
     /// Depending on the pattern formed by the canvas pieces, it's possible that this iterator
     /// will return a particular canvas variation multiple times.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -392,6 +400,8 @@ where
     ///         .is_some()
     /// );
     /// ```
+    ///
+    /// [iterator]: Iterator
     pub fn into_variations(self) -> impl Iterator<Item = Self> {
         vec![self.clone(), self.flip_horizontally()]
             .into_iter()
@@ -406,7 +416,7 @@ where
 {
     /// Returns a [`Canvas`] filled with the default piece value.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -427,12 +437,12 @@ where
 {
     type Output = T;
 
-    /// Returns a reference to the canvas piece at the given [point](Pt).
+    /// Returns a reference to the canvas piece at the given [point].
     /// Also works with coordinate tuples.
     ///
     /// The top-left canvas piece is at position `(0, 0)`.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -442,6 +452,8 @@ where
     /// assert_eq!(5, canvas[Pt::new(1, 1)]);
     /// assert_eq!(3, canvas[(2, 0)]);
     /// ```
+    ///
+    /// [point]: Pt
     fn index(&self, index: PT) -> &Self::Output {
         let index = index.into();
         &self.0[index.y.to_usize().unwrap()][index.x.to_usize().unwrap()]
@@ -454,12 +466,12 @@ where
     PT: Into<Pt>,
     <Pt as Point>::Coord: ToPrimitive,
 {
-    /// Returns a mutable reference the canvas piece at the given [point](Pt).
+    /// Returns a mutable reference the canvas piece at the given [point].
     /// Also works with coordinate tuples.
     ///
     /// The top-left canvas piece is at position `(0, 0)`.
     ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use aoclp::mapping::canvas::fixed::Canvas;
@@ -470,6 +482,8 @@ where
     /// canvas[(2, 0)] = 7;
     /// assert_eq!([[1, 2, 7], [4, 9, 6]], canvas.0);
     /// ```
+    ///
+    /// [point]: Pt
     fn index_mut(&mut self, index: PT) -> &mut Self::Output {
         let index = index.into();
         &mut self.0[index.y.to_usize().unwrap()][index.x.to_usize().unwrap()]
@@ -480,12 +494,10 @@ impl<T, const W: usize, const H: usize> IntoIterator for Canvas<T, W, H> {
     type Item = array::IntoIter<T, W>;
     type IntoIter = array::IntoIter<Self::Item, H>;
 
-    /// Converts the [`Canvas`] into an [iterator] of its rows. Each row is itself an
+    /// Converts the canvas into an [iterator] of its rows. Each row is itself an
     /// [iterator] that returns canvas pieces.
     ///
-    /// [iterator]: Iterator
-    ///
-    /// # Example
+    /// ## Example
     ///
     /// ```
     /// # use std::convert::identity;
@@ -494,6 +506,8 @@ impl<T, const W: usize, const H: usize> IntoIterator for Canvas<T, W, H> {
     /// let canvas = Canvas::from_array_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(vec![1, 2, 3, 4, 5, 6], canvas.into_iter().flat_map(identity).collect::<Vec<_>>());
     /// ```
+    ///
+    /// [iterator]: Iterator
     fn into_iter(self) -> Self::IntoIter {
         self.0
             .into_iter()

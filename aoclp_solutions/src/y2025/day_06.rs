@@ -20,7 +20,7 @@ impl Problem {
     fn answer(self) -> usize {
         let mut forth = Forth::new();
         for operand in self.operands {
-            forth.eval(&operand.to_string()).unwrap();
+            forth.eval(operand.to_string()).unwrap();
         }
         while forth.stack().len() > 1 {
             forth.eval(&self.operator).unwrap();
