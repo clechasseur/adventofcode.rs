@@ -1,17 +1,20 @@
+use std::iter::once;
+
 use aoclp::aoc::Input;
 use itertools::Itertools;
 
 pub fn part_1() -> usize {
     const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
-    input()
-        .into_iter()
-        .fold((0, 0), |(dist, p), w| {
-            let tp = WAYPOINTS.iter().position(|t| *t == w).unwrap();
-            let delta = (WAYPOINTS.len() + tp - p) % WAYPOINTS.len();
-            let delta = if delta != 0 { delta } else { WAYPOINTS.len() };
-            (dist + delta, tp)
-        })
-        .0
+    once('r')
+        .chain(input())
+        .map(|w| WAYPOINTS.iter().position(|t| *t == w).unwrap())
+        .tuple_windows()
+        .map(
+            |(p, tp)| {
+                if tp == p { WAYPOINTS.len() } else { (WAYPOINTS.len() + tp - p) % WAYPOINTS.len() }
+            },
+        )
+        .sum()
 }
 
 pub fn part_2() -> usize {
