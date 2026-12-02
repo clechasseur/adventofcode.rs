@@ -1,5 +1,3 @@
-use std::cmp::Reverse;
-
 use aoclp::aoc::Input;
 use itertools::Itertools;
 
@@ -21,40 +19,17 @@ pub fn part_1() -> usize {
 }
 
 pub fn part_2() -> usize {
-    let mut program = input().into_iter().counts();
-    let mut pos = 0;
-    let mut dist = 0;
-
-    loop {
-        if program.is_empty() {
-            break;
-        }
-
-        let (next, target_pos, target_dist) = program
-            .keys()
-            .map(|w| {
-                let target_pos = WAYPOINTS.iter().position(|wp| wp == w).unwrap();
-                let target_dist = if target_pos > pos {
-                    target_pos - pos
-                } else {
-                    WAYPOINTS.len() - (pos - target_pos)
-                };
-                (*w, target_pos, target_dist)
-            })
-            .sorted_unstable_by_key(|(_, _, dist)| Reverse(*dist))
-            .next()
-            .unwrap();
-
-        let count = program.get_mut(&next).unwrap();
-        *count -= 1;
-        if *count == 0 {
-            program.remove(&next);
-        }
-        pos = target_pos;
-        dist += target_dist;
-    }
-
-    dist
+    const TARGETS: [char; 6] = ['r', 'v', 'b', 'g', 'y', 'o'];
+    input()
+        .into_iter()
+        .map(|w| TARGETS.iter().position(|t| *t == w).unwrap())
+        .sorted_unstable()
+        .dedup_with_count()
+        .fold((0, 0), |(dist, p), (c, tp)| {
+            let delta = WAYPOINTS.len() - (tp - p) + (c - 1) * WAYPOINTS.len();
+            (dist + delta, tp)
+        })
+        .0
 }
 
 fn input() -> Vec<char> {
