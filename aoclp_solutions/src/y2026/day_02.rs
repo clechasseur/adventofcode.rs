@@ -1,47 +1,60 @@
+use std::cmp::Reverse;
+
 use aoclp::aoc::Input;
 use itertools::Itertools;
 
+const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
+
 pub fn part_1() -> usize {
-    let mut waypoints = waypoints().cycle().skip(1).enumerate();
-    let program = input();
-
-    for next in program {
-        while waypoints.next().is_some_and(|(_, w)| w != next) {}
-    }
-
-    waypoints.next().unwrap().0
+    input()
+        .into_iter()
+        .fold((0, 0), |(mut pos, mut dist), w| {
+            loop {
+                pos = (pos + 1) % WAYPOINTS.len();
+                dist += 1;
+                if WAYPOINTS[pos] == w {
+                    break (pos, dist);
+                }
+            }
+        })
+        .1
 }
 
 pub fn part_2() -> usize {
-    let mut waypoints_order = waypoints().rev().cycle().skip(5).peekable();
-    let mut waypoints = waypoints().cycle().enumerate().peekable();
     let mut program = input().into_iter().counts();
+    let mut pos = 0;
+    let mut dist = 0;
 
-    while !program.is_empty() {
-        let cur = waypoints.next().unwrap().1;
-        while waypoints_order.peek().is_some_and(|w| *w != cur) {
-            waypoints_order.next();
-        }
-        while waypoints_order
-            .peek()
-            .is_some_and(|w| !program.contains_key(w))
-        {
-            waypoints_order.next();
+    loop {
+        if program.is_empty() {
+            break;
         }
 
-        let next = waypoints_order.next().unwrap();
-        while waypoints.peek().is_some_and(|(_, w)| *w != next) {
-            waypoints.next();
-        }
+        let (next, target_pos, target_dist) = program
+            .keys()
+            .map(|w| {
+                let target_pos = WAYPOINTS.iter().position(|wp| wp == w).unwrap();
+                let target_dist = if target_pos > pos {
+                    target_pos - pos
+                } else {
+                    WAYPOINTS.len() - (pos - target_pos)
+                };
+                (*w, target_pos, target_dist)
+            })
+            .sorted_unstable_by_key(|(_, _, dist)| Reverse(*dist))
+            .next()
+            .unwrap();
 
         let count = program.get_mut(&next).unwrap();
         *count -= 1;
         if *count == 0 {
             program.remove(&next);
         }
+        pos = target_pos;
+        dist += target_dist;
     }
 
-    waypoints.next().unwrap().0
+    dist
 }
 
 fn input() -> Vec<char> {
@@ -50,9 +63,4 @@ fn input() -> Vec<char> {
 
 fn example() -> Vec<char> {
     vec!['r', 'y', 'b', 'r', 'y', 'b']
-}
-
-fn waypoints() -> impl DoubleEndedIterator<Item = char> + Clone {
-    const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
-    WAYPOINTS.iter().copied()
 }
