@@ -1,21 +1,17 @@
 use aoclp::aoc::Input;
 use itertools::Itertools;
 
-const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
-
 pub fn part_1() -> usize {
+    const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
     input()
         .into_iter()
-        .fold((0, 0), |(mut pos, mut dist), w| {
-            loop {
-                pos = (pos + 1) % WAYPOINTS.len();
-                dist += 1;
-                if WAYPOINTS[pos] == w {
-                    break (pos, dist);
-                }
-            }
+        .fold((0, 0), |(dist, p), w| {
+            let tp = WAYPOINTS.iter().position(|t| *t == w).unwrap();
+            let delta = (WAYPOINTS.len() + tp - p) % WAYPOINTS.len();
+            let delta = if delta != 0 { delta } else { WAYPOINTS.len() };
+            (dist + delta, tp)
         })
-        .1
+        .0
 }
 
 pub fn part_2() -> usize {
@@ -26,7 +22,7 @@ pub fn part_2() -> usize {
         .sorted_unstable()
         .dedup_with_count()
         .fold((0, 0), |(dist, p), (c, tp)| {
-            let delta = WAYPOINTS.len() - (tp - p) + (c - 1) * WAYPOINTS.len();
+            let delta = TARGETS.len() - (tp - p) + (c - 1) * TARGETS.len();
             (dist + delta, tp)
         })
         .0
