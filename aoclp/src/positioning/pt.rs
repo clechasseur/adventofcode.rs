@@ -1,3 +1,5 @@
+//! Provides [`Pt`], a representation of a point in 2D space.
+
 use std::cmp::{max, min};
 use std::collections::HashMap;
 use std::convert::Infallible;
@@ -20,11 +22,15 @@ use crate::regex::Regex;
 /// A point in 2D space.
 #[derive(Debug, Default, Copy, Clone, Hash, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Pt<T = i64> {
+    /// X coordinate.
     pub x: T,
+
+    /// Y coordinate.
     pub y: T,
 }
 
 impl<T> Pt<T> {
+    /// Returns a [`Pt`] with `(x, y)` coordinates.
     pub const fn new(x: T, y: T) -> Self {
         Self { x, y }
     }
@@ -35,6 +41,9 @@ where
     Self: Add<Output = Self> + Copy,
     Direction4: MovementDirection<T>,
 {
+    /// Returns the four neighbours of this point (in all [directions])`
+    ///
+    /// [directions]: Direction4
     pub fn four_neighbours(self) -> impl Iterator<Item = Self> {
         Direction4::iter().map(move |dir| self + dir.displacement())
     }
@@ -45,6 +54,9 @@ where
     Self: Add<Output = Self> + Copy,
     Direction8: MovementDirection<T>,
 {
+    /// Returns the eight neighbours of this point (in all [directions])`
+    ///
+    /// [directions]: Direction8
     pub fn eight_neighbours(self) -> impl Iterator<Item = Self> {
         Direction8::iter().map(move |dir| self + dir.displacement())
     }
@@ -54,6 +66,20 @@ impl<T> Pt<T>
 where
     T: PartialOrd,
 {
+    /// Checks if this point is within a given rectangular region of 2D
+    /// space, as represented by the given X and Y bounds.
+    ///
+    /// ## Example
+    ///
+    /// ```
+    /// # use aoclp::positioning::pt::Pt;
+    ///
+    /// let pt = Pt::new(3, 7);
+    /// assert!(pt.within(0..5, 3..13));
+    /// assert!(!pt.within(0..7, 11..67));
+    /// assert!(!pt.within(23..42, 0..17));
+    /// assert!(!pt.within(0..2, 0..3));
+    /// ```
     pub fn within<XR, YR>(&self, x_bounds: XR, y_bounds: YR) -> bool
     where
         XR: RangeBounds<T>,
