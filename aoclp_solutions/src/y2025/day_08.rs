@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use aoclp::aoc::Input;
 use aoclp::num::zero;
-use aoclp::positioning::pt_3d::{Pt3d, euclidian_squared};
+use aoclp::positioning::pt_3d::{Pt3d, euclidean_squared};
 use itertools::Itertools;
 
 pub fn part_1() -> usize {
@@ -29,7 +29,7 @@ fn circuits(all: bool) -> (HashMap<Pt3d, usize>, HashMap<usize, usize>, (Pt3d, P
     boxes
         .into_iter()
         .array_combinations()
-        .map(|[a, b]| (a, b, euclidian_squared(a, b)))
+        .map(|[a, b]| (a, b, euclidean_squared(a, b)))
         .sorted_unstable_by_key(|(_, _, d)| *d)
         .take(if all { 1_000_000 } else { 1_000 })
         .for_each(|(a, b, _)| match (circuits.get(&a).copied(), circuits.get(&b).copied()) {

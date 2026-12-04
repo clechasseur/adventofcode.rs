@@ -1,3 +1,6 @@
+//! Defines [`Direction8`], a enum representing movement in eight possible directions
+//! (up, down, left, right and all four diagonals).
+
 use std::ops::{Add, AddAssign, Neg, Sub, SubAssign};
 
 use strum::{Display, EnumCount, EnumIter, EnumProperty, FromRepr};
@@ -24,25 +27,41 @@ use crate::positioning::pt::Pt;
     EnumProperty,
 )]
 pub enum Direction8 {
+    /// →
     #[strum(props(emoji = "→"))]
     Right,
+
+    /// ⌟
     #[strum(props(emoji = "⌟"))]
     BottomRight,
+
+    /// ↓
     #[strum(props(emoji = "↓"))]
     Down,
+
+    /// ⌞
     #[strum(props(emoji = "⌞"))]
     BottomLeft,
+
+    /// ←
     #[strum(props(emoji = "←"))]
     Left,
+
+    /// ⌜
     #[strum(props(emoji = "⌜"))]
     TopLeft,
+
+    /// ↑
     #[strum(props(emoji = "↑"))]
     Up,
+
+    /// ⌝
     #[strum(props(emoji = "⌝"))]
     TopRight,
 }
 
 impl Direction8 {
+    /// Returns an "emoji" representing this direction (a single character).
     pub fn emoji(&self) -> char {
         self.get_str("emoji").unwrap().chars().next().unwrap()
     }
