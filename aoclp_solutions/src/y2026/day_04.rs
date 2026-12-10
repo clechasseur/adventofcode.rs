@@ -15,8 +15,6 @@ pub fn part_2() -> usize {
     shortest_pattern_len(&barcode_prime)
 }
 
-const COLOURS: &str = "roygbv";
-
 fn shortest_pattern_len(barcode: &str) -> usize {
     (1..barcode.len())
         .find(|&len| {
