@@ -6,7 +6,7 @@ default-members = ["aoclp_solutions"]
 [workspace.dependencies]
 # Used by aoclp:
 anyhow = "1.0.105"
-itertools = "0.15.0"
+itertools = "0.16.0"
 num = "0.4.3"
 paste = "1.0.15"
 regex = "1.13.2"
