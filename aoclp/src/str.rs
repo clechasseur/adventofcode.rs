@@ -9,6 +9,8 @@ pub trait StrHelper {
     /// Splits the string at the given position and parses each of the
     /// two segments using [`parse`].
     ///
+    /// ## Panics
+    ///
     /// Panics if `pos` is not a valid index in the string.
     ///
     /// ## Note
@@ -19,10 +21,10 @@ pub trait StrHelper {
     ///
     /// ```
     /// # use std::str::FromStr;
-    ///
+    /// #
     /// # use anyhow::anyhow;
     /// # use aoclp::str::StrHelper;
-    ///
+    /// #
     /// #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
     /// enum RotationDirection {
     ///     Left,

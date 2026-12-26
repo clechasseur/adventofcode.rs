@@ -1,9 +1,10 @@
-//! Implementation of an interpreter for a simple subset of Forth.
+//! Implementation of an interpreter for a simple subset of [Forth].
 //!
 //! This has been copied from [my solution] to an [exercise] on the [Exercism] [Rust track].
 //!
 //! For more information, see [`Forth`].
 //!
+//! [Forth]: https://en.wikipedia.org/wiki/Forth_(programming_language)
 //! [my solution]: https://exercism.org/tracks/rust/exercises/forth/solutions/clechasseur
 //! [exercise]: https://exercism.org/tracks/rust/exercises/forth
 //! [Exercism]: https://exercism.org/
@@ -39,7 +40,7 @@ pub type Result<T, E = Error> = std::result::Result<T, E>;
 ///
 /// ```
 /// # use aoclp::forth::Forth;
-///
+/// #
 /// let mut forth = Forth::new();
 /// assert!(forth.eval("1 2 + 3 * DUP 4 SWAP").is_ok());
 /// assert!(
@@ -69,7 +70,7 @@ pub enum Error {
     /// ```
     /// # use aoclp::forth;
     /// # use aoclp::forth::Forth;
-    ///
+    /// #
     /// let mut forth = Forth::new();
     /// assert_eq!(Err(forth::Error::DivisionByZero), forth.eval("42 0 /"));
     /// ```
@@ -83,7 +84,7 @@ pub enum Error {
     /// ```
     /// # use aoclp::forth;
     /// # use aoclp::forth::Forth;
-    ///
+    /// #
     /// let mut forth = Forth::new();
     /// assert_eq!(Err(forth::Error::StackUnderflow), forth.eval("1 DROP DROP"));
     /// ```
@@ -96,7 +97,7 @@ pub enum Error {
     /// ```
     /// # use aoclp::forth;
     /// # use aoclp::forth::Forth;
-    ///
+    /// #
     /// let mut forth = Forth::new();
     /// assert_eq!(
     ///     Err(forth::Error::UnknownWord),
@@ -116,7 +117,7 @@ pub enum Error {
     /// ```
     /// # use aoclp::forth;
     /// # use aoclp::forth::Forth;
-    ///
+    /// #
     /// let mut forth = Forth::new();
     /// assert_eq!(Err(forth::Error::InvalidWord), forth.eval(": 1 2 ;"));
     /// assert_eq!(Err(forth::Error::InvalidWord), forth.eval(": unfinished"));
@@ -174,7 +175,7 @@ impl Forth {
     /// # use aoclp::forth::Forth;
     /// # use aoclp::forth::stack::Stack;
     /// # use aoclp::forth::word::Words;
-    ///
+    /// #
     /// fn increment(stack: &mut Stack, _dictionary: &Words) -> forth::Result<()> {
     ///     let a = stack.pop()?;
     ///     stack.push(a + 1);
@@ -228,7 +229,7 @@ impl Forth {
     ///
     /// ```
     /// # use aoclp::forth::Forth;
-    ///
+    /// #
     /// let mut forth = Forth::new();
     /// assert!(forth.eval(": foo 2 dup ; foo").is_ok());
     /// assert_eq!(&[2, 2], forth.stack());
@@ -257,7 +258,7 @@ impl Forth {
     ///
     /// ```
     /// # use aoclp::forth::Forth;
-    ///
+    /// #
     /// let mut forth = Forth::new();
     /// assert!(
     ///     forth
@@ -285,7 +286,7 @@ impl Forth {
     ///
     /// ```
     /// # use aoclp::forth::Forth;
-    ///
+    /// #
     /// let mut forth = Forth::new();
     /// assert!(forth.eval("1 2 + : + - ; 3 4 +").is_ok());
     /// assert_eq!(&[3, -1], forth.stack());
@@ -311,7 +312,7 @@ impl Forth {
     ///
     /// ```
     /// # use aoclp::forth::Forth;
-    ///
+    /// #
     /// let mut forth = Forth::new();
     /// assert!(forth.eval(": foo : bar 2 ; bar bar ; foo bar").is_ok());
     /// assert_eq!(&[2, 2, 2], forth.stack());
@@ -337,7 +338,7 @@ impl Forth {
     ///
     /// ```
     /// # use aoclp::forth::Forth;
-    ///
+    /// #
     /// let mut forth = Forth::new();
     /// assert!(forth.eval(": foo : foo 2 ; foo ; foo foo").is_ok());
     /// assert_eq!(&[2, 2], forth.stack());
@@ -352,7 +353,7 @@ impl Forth {
     /// ```
     /// # use aoclp::forth;
     /// # use aoclp::forth::Forth;
-    ///
+    /// #
     /// let mut forth = Forth::new();
     /// assert_eq!(Err(forth::Error::UnknownWord), forth.eval("foo 1 2"));
     /// assert!(forth.stack().is_empty());
@@ -364,7 +365,7 @@ impl Forth {
     ///
     /// ```
     /// # use aoclp::forth::Forth;
-    ///
+    /// #
     /// let mut forth = Forth::new();
     /// assert!(forth.eval("1 DUP dup DuP dUp").is_ok());
     /// assert_eq!(&[1, 1, 1, 1, 1], forth.stack());

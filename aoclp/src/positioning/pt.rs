@@ -73,7 +73,7 @@ where
     ///
     /// ```
     /// # use aoclp::positioning::pt::Pt;
-    ///
+    /// #
     /// let pt = Pt::new(3, 7);
     /// assert!(pt.within(0..5, 3..13));
     /// assert!(!pt.within(0..7, 11..67));

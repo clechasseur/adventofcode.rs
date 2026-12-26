@@ -32,20 +32,20 @@ use itertools::Itertools;
 ///
 /// ```
 /// # use aoclp::build_solvers;
-///
+/// #
 /// /// First, a module for all puzzles in a given year.
 /// /// The name must be in the format `y<year>`.
 /// ///
-/// /// (Of course, the layout could
+/// /// (Of course, the layout could be split across multiple files.)
 /// pub mod y2024 {
 ///     /// Next, a module for the solvers of the puzzles in a given day.
 ///     /// The name must be in the format `day_<day>`.
 ///     ///
-///     /// Trailing zeroes are optional.
+///     /// Leading zeroes are optional.
 ///     pub mod day_01 {
 ///         /// Finally, two functions, one for each puzzle part.
 ///         /// The name must be in the format `part_<part>` where `<part>`
-///         /// must be `1` or `2` (no trailing zeroes).
+///         /// must be `1` or `2` (no leading zeroes).
 ///         pub fn part_1() -> usize {
 ///             // ...
 ///             # 0
@@ -90,7 +90,7 @@ use itertools::Itertools;
 ///
 /// /// This builds the `solvers` function.
 /// build_solvers! {
-///     { 2024, [01, 02] }, // If you used trailing zeroes, you must also use them here.
+///     { 2024, [01, 02] }, // If you used leading zeroes, you must also use them here.
 ///     { 2025, [01] }
 /// }
 ///
