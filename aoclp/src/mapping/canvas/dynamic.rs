@@ -32,7 +32,7 @@ impl<T> Canvas<T> {
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(vec![vec![1, 2, 3], vec![4, 5, 6]], canvas.0);
     /// ```
@@ -62,7 +62,7 @@ impl<T> Canvas<T> {
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let matrix = "123\n\
     ///               456";
     ///
@@ -96,7 +96,7 @@ impl<T> Canvas<T> {
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let matrix = "123\n\
     ///               456";
     ///
@@ -125,7 +125,7 @@ impl<T> Canvas<T> {
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(3, canvas.width());
     /// ```
@@ -139,7 +139,7 @@ impl<T> Canvas<T> {
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(2, canvas.height());
     /// ```
@@ -153,7 +153,7 @@ impl<T> Canvas<T> {
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(6, canvas.count());
     /// ```
@@ -172,7 +172,7 @@ impl<T> Canvas<T> {
     /// ```
     /// # use std::convert::identity;
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(
     ///     vec![1, 2, 3, 4, 5, 6],
@@ -195,7 +195,7 @@ impl<T> Canvas<T> {
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(vec![vec![4, 5, 6], vec![1, 2, 3]], canvas.flip_horizontally().0);
     /// ```
@@ -209,7 +209,7 @@ impl<T> Canvas<T> {
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(vec![vec![3, 2, 1], vec![6, 5, 4]], canvas.flip_vertically().0);
     /// ```
@@ -232,7 +232,7 @@ impl<T> Canvas<T> {
     /// # use std::collections::HashMap;
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
     /// # use aoclp::positioning::pt::Pt;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// let map = canvas.into_map();
     /// assert_eq!(
@@ -279,7 +279,7 @@ where
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::of(3, 2, '#');
     /// assert_eq!(vec![vec!['#', '#', '#'], vec!['#', '#', '#']], canvas.0);
     /// ```
@@ -297,7 +297,7 @@ where
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(vec![vec![3, 6], vec![2, 5], vec![1, 4]], canvas.rotate_left().0);
     /// ```
@@ -311,7 +311,7 @@ where
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(vec![vec![1, 4], vec![2, 5], vec![3, 6]], canvas.into_columns().collect::<Vec<_>>());
     /// ```
@@ -335,7 +335,7 @@ where
     ///
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2], [3, 4]]);
     ///
     /// let mut rotations = canvas.into_rotations();
@@ -365,7 +365,7 @@ where
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
     /// # use itertools::Itertools;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2], [3, 4]]);
     ///
     /// assert_eq!(16, canvas.clone().into_variations().count());
@@ -405,7 +405,7 @@ where
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
     /// # use aoclp::positioning::pt::Pt;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(5, canvas[Pt::new(1, 1)]);
     /// assert_eq!(3, canvas[(2, 0)]);
@@ -434,7 +434,7 @@ where
     /// ```
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
     /// # use aoclp::positioning::pt::Pt;
-    ///
+    /// #
     /// let mut canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// canvas[Pt::new(1, 1)] = 9;
     /// canvas[(2, 0)] = 7;
@@ -460,7 +460,7 @@ impl<T> IntoIterator for Canvas<T> {
     /// ```
     /// # use std::convert::identity;
     /// # use aoclp::mapping::canvas::dynamic::Canvas;
-    ///
+    /// #
     /// let canvas = Canvas::from_matrix([[1, 2, 3], [4, 5, 6]]);
     /// assert_eq!(vec![1, 2, 3, 4, 5, 6], canvas.into_iter().flat_map(identity).collect::<Vec<_>>());
     /// ```

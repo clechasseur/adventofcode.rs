@@ -7,7 +7,11 @@ use crate::regex::Captures;
 /// Helpers for regex [`Captures`].
 pub trait CapturesHelper {
     /// Returns the content of the given named capture group, converted
-    /// to a value implementing `FromStr`.
+    /// to a value implementing [`FromStr`].
+    ///
+    /// ## Panics
+    ///
+    /// Panics if [`from_str`] returns an error.
     ///
     /// ## Example
     ///
@@ -15,11 +19,11 @@ pub trait CapturesHelper {
     /// # use std::convert::Infallible;
     /// # use std::str::FromStr;
     /// # use std::sync::OnceLock;
-    ///
+    /// #
     /// # use regex::Regex;
     /// # use aoclp::captures::CapturesHelper;
     /// # use aoclp::positioning::pt_3d::Pt3d;
-    ///
+    /// #
     /// type Coords = Pt3d;
     ///
     /// #[derive(Debug, Default, Copy, Clone)]
@@ -51,6 +55,8 @@ pub trait CapturesHelper {
     ///     }
     /// }
     /// ```
+    ///
+    /// [`from_str`]: FromStr::from_str
     fn ez_get<T>(&self, name: &str) -> T
     where
         T: FromStr;

@@ -44,7 +44,7 @@ where
     ///
     /// ```
     /// # use aoclp::positioning::pt_3d::Pt3d;
-    ///
+    /// #
     /// let pt = Pt3d::new(3, 7, 4);
     /// assert!(pt.within(0..5, 3..13, 2..7));
     /// assert!(!pt.within(0..7, 2..19, 7..10));
@@ -75,7 +75,7 @@ where
     ///
     /// ```
     /// # use aoclp::positioning::pt_3d::Pt3d;
-    ///
+    /// #
     /// let p: Pt3d<i32> = Pt3d::new(42, 23, 11);
     /// let fp: Pt3d<f64> = p.cast();
     /// assert_eq!(Pt3d::new(42.0, 23.0, 11.0), fp);

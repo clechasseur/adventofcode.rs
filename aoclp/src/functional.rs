@@ -13,7 +13,7 @@ pub trait ConsumingPredHelper<T, U> {
     ///
     /// ```
     /// # use aoclp::functional::ConsumingPredHelper;
-    ///
+    /// #
     /// let f = |x: String| x.len();
     /// let by_ref = f.with_ref();
     ///
@@ -51,7 +51,7 @@ pub trait ByRefPredHelper<T, U> {
     ///
     /// ```
     /// # use aoclp::functional::ByRefPredHelper;
-    ///
+    /// #
     /// let f = |x: &String| x.len();
     /// let by_val = f.without_ref();
     ///

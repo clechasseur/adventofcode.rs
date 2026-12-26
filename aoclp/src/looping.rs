@@ -25,7 +25,7 @@ pub trait LoopingItertools: Iterator {
     /// ```no_run
     /// # use aoclp::looping::LoopingItertools;
     /// # use aoclp::positioning::turtle::Turtle;
-    ///
+    /// #
     /// // A function that returns the path of a guard on a plane. Computing the guard's
     /// // movements is non-trivial and the path is long; at some point, it will loop back
     /// // to a previously-seen position.
@@ -40,7 +40,6 @@ pub trait LoopingItertools: Iterator {
     ///
     ///     // This would be impossible to do with an infinite iterator.
     ///     let last_pos = path.last();
-    ///
     ///     # 0
     /// }
     /// ```
@@ -108,7 +107,7 @@ impl<T> Looping<T> {
     ///
     /// ```
     /// # use aoclp::looping::LoopingItertools;
-    ///
+    /// #
     /// // In this sequence, the prefix is `2, 7, 3`. The loop starts at 11.
     /// let seq = [2, 7, 3, 11, 4, 9, 1, 11];
     ///
@@ -125,7 +124,7 @@ impl<T> Looping<T> {
     ///
     /// ```
     /// # use aoclp::looping::LoopingItertools;
-    ///
+    /// #
     /// // In this sequence, the loop is `11, 4, 9, 1`.
     /// let seq = [2, 7, 3, 11, 4, 9, 1, 11];
     ///

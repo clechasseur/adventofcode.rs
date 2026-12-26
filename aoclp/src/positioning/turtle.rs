@@ -1,3 +1,5 @@
+//! Provides [`Turtle`] to trace paths in 2D space.
+
 use std::fmt::{Display, Formatter};
 use std::ops::{Add, Neg};
 
@@ -11,7 +13,10 @@ use crate::positioning::pt::Pt;
 /// [turtle]: https://en.wikipedia.org/wiki/Logo_(programming_language)#Turtle_and_graphics
 #[derive(Debug, Copy, Clone, Hash, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Turtle<T = i64, Dir = Direction4> {
+    /// Turtle's current position.
     pub position: Pt<T>,
+
+    /// Direction the turtle is facing.
     pub direction: Dir,
 }
 

@@ -29,11 +29,12 @@ pub const AOC_BASE_URL: &str = "https://adventofcode.com";
 /// [base Advent of Code website URL]: AOC_BASE_URL
 pub const AOC_BASE_URL_ENV_VAR: &str = "AOCLP_AOC_BASE_URL";
 
-/// Environment variable that can be used to store the Advent of Code session cookie.
+/// Environment variable that can be used to store the Advent of Code [session cookie].
 ///
 /// A valid session cookie is required to fetch puzzle input data from the AoC website.
 /// If not provided via this environment variable, must be set via [`session`].
 ///
+/// [session cookie]: Input#aoc-session-cookie
 /// [`session`]: Input::session
 pub const AOC_SESSION_ENV_VAR: &str = "AOCLP_AOC_SESSION";
 
@@ -66,7 +67,7 @@ pub struct PuzzleId {
 ///
 /// ```no_run
 /// # use aoclp::aoc::Input;
-///
+/// #
 /// pub fn part_1() -> i64 {
 ///     let input = Input::for_puzzle(2025, 1).into_string();
 ///     // ...use input here...
@@ -85,7 +86,7 @@ pub struct PuzzleId {
 ///
 /// ```no_run
 /// # use aoclp::aoc::Input;
-///
+/// #
 /// const EXAMPLE: &str = "...";
 ///
 /// pub fn part_1() -> i64 {
@@ -115,7 +116,7 @@ pub struct PuzzleId {
 /// # use std::str::FromStr;
 /// # use itertools::Itertools;
 /// # use aoclp::aoc::Input;
-///
+/// #
 /// fn input_as_i64() -> i64 {
 ///     Input::for_puzzle(2017, 1).into()
 /// }
@@ -217,7 +218,7 @@ impl<'a> Input<'a> {
     ///
     /// ```no_run
     /// # use aoclp::aoc::Input;
-    ///
+    /// #
     /// pub fn part_1() -> i64 {
     ///     let input = Input::for_puzzle(2025, 1).force(true).into_string();
     ///     // ...use input here...
@@ -235,7 +236,7 @@ impl<'a> Input<'a> {
     ///
     /// ```no_run
     /// # use aoclp::aoc::Input;
-    ///
+    /// #
     /// const SESSION_COOKIE: &str = "...";
     ///
     /// pub fn part_1() -> i64 {
@@ -347,7 +348,7 @@ impl<'a> Input<'a> {
     ///
     /// ```no_run
     /// # use aoclp::aoc::Input;
-    ///
+    /// #
     /// fn input() -> usize {
     ///     Input::for_puzzle(2017, 3).into()
     /// }
@@ -378,7 +379,7 @@ impl<'a> Input<'a> {
     ///
     /// ```no_run
     /// # use aoclp::aoc::Input;
-    ///
+    /// #
     /// fn input() -> String {
     ///     Input::for_puzzle(2017, 3).into_string()
     /// }
@@ -420,9 +421,9 @@ impl<'a> Input<'a> {
     /// ```no_run
     /// # use std::convert::Infallible;
     /// # use std::str::FromStr;
-    ///
+    /// #
     /// # use aoclp::aoc::Input;
-    ///
+    /// #
     /// #[derive(Debug)]
     /// pub struct ProgramSpec {
     ///     pub name: String,
@@ -488,7 +489,7 @@ impl<'a> Input<'a> {
     ///
     /// ```no_run
     /// # use aoclp::aoc::Input;
-    ///
+    /// #
     /// #[derive(Debug, Copy, Clone, strum::EnumString)]
     /// #[strum(serialize_all = "snake_case")]
     /// enum HexDirection {
@@ -546,7 +547,7 @@ impl<'a> Input<'a> {
     ///
     /// ```no_run
     /// # use aoclp::aoc::Input;
-    ///
+    /// #
     /// fn input() -> Vec<Vec<i32>> {
     ///     Input::for_puzzle(2017, 2).split_lines_into()
     /// }
@@ -604,7 +605,7 @@ impl<'a> Input<'a> {
     ///
     /// ```no_run
     /// # use aoclp::aoc::Input;
-    ///
+    /// #
     /// fn input() -> Vec<(i64, i64)> {
     ///     Input::for_puzzle(2024, 1).lines_into_pairs()
     /// }
@@ -658,10 +659,10 @@ impl<'a> Input<'a> {
     /// ```no_run
     /// # use std::ops::RangeInclusive;
     /// # use std::str::FromStr;
-    ///
+    /// #
     /// # use aoclp::aoc::Input;
     /// # use itertools::Itertools;
-    ///
+    /// #
     /// #[derive(Debug, Clone)]
     /// struct IdRange(RangeInclusive<usize>);
     ///
@@ -741,7 +742,7 @@ impl<'a> Input<'a> {
     /// ```no_run
     /// # use aoclp::aoc::Input;
     /// # use itertools::Itertools;
-    ///
+    /// #
     /// #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
     /// struct Rule(u64, u64);
     ///
@@ -791,7 +792,7 @@ impl<'a> Input<'a> {
     ///
     /// ```no_run
     /// # use aoclp::aoc::Input;
-    ///
+    /// #
     /// #[derive(Debug, Copy, Clone)]
     /// struct Tile {
     ///     height: usize,
