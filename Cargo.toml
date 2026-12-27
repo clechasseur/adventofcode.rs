@@ -8,7 +8,7 @@ default-members = ["aoclp_solutions"]
 anyhow = "1.0.105"
 itertools = "0.16.0"
 num = "0.4.3"
-paste = "1.0.15"
+pastey = "0.2.4"
 regex = "1.13.2"
 reqwest = "0.13.5"
 strum = { version = "0.28.0", features = ["derive"] }
@@ -21,4 +21,4 @@ dotenv-ng = "1.0.0"
 fancy-regex = "0.22.0"
 primes = "0.4.0"
 rayon = "1.12.0"
-z3 = { version = "0.25.0", features = ["gh-release"] }
+z3 = { version = "0.25.2", features = ["gh-release"] }

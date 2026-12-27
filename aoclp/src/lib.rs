@@ -57,5 +57,5 @@ pub type Result<T> = anyhow::Result<T>;
 
 pub use anyhow;
 pub use num;
-pub use paste;
+pub use pastey;
 pub use regex;
