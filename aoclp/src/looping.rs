@@ -198,6 +198,7 @@ impl<T> ExactSizeIterator for Looping<T> where T: Clone {}
 impl<T> FusedIterator for Looping<T> where T: Clone {}
 
 #[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use itertools::Itertools;
 
