@@ -1,9 +1,0 @@
-[package]
-name = "codingquest_clp"
-version = "0.1.0"
-edition = "2024"
-publish = false
-
-[dependencies]
-aoclp = { path = "../aoclp" }
-itertools = { workspace = true }
