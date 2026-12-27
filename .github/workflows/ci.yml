@@ -154,6 +154,57 @@ jobs:
       - name: Run tests
         run: just test
 
+  llvm-cov:
+    name: Code coverage with llvm-cov
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Rust nightly
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          toolchain: nightly
+          cache: false
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          prefix-key: v1.0.0-rust
+          cache-targets: false
+          cache-on-failure: true
+
+      - name: Setup cargo-binstall
+        uses: cargo-bins/cargo-binstall@v1.21.1
+        with:
+          version: v1.21.1
+
+      - name: Install required tools
+        uses: clechasseur/rs-cargo@v5.1.3
+        with:
+          command: binstall
+          args: -y just@1.58.0 cargo-llvm-cov@0.8.7
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run cargo-llvm-cov on aoclp
+        run: just package=aoclp llvm-cov
+
+      - name: Upload code coverage results to codecov.io
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: codecov.json
+          fail_ci_if_error: true
+
+      - name: Archive code coverage results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: llvm-cov-code-coverage-report
+          path: |
+            codecov.json
+            target/llvm-cov/html/
+
   doc:
     name: Rustdoc check
     runs-on: ubuntu-26.04
@@ -187,5 +238,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Generate doc using rustdoc
-        run: just toolchain=nightly doc
+      - name: Generate aoclp doc using rustdoc
+        run: just toolchain=nightly package=aoclp doc

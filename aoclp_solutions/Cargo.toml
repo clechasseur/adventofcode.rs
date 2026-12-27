@@ -4,6 +4,16 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[lints.rust.unexpected_cfgs]
+level = "warn"
+check-cfg = [
+    "cfg(aoclp_docsrs)",
+    "cfg(tarpaulin)",
+    "cfg(tarpaulin_include)",
+    "cfg(coverage)",
+    "cfg(coverage_nightly)",
+]
+
 [dependencies]
 aoclp = { path = "../aoclp" }
 bit-vec = { workspace = true }
