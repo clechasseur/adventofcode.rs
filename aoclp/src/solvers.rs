@@ -137,7 +137,7 @@ macro_rules! build_solvers {
         }
     };
     ( $fn_name:ident, $({ $year:literal, [$($day:literal),+] }),+ ) => {
-        $crate::paste::paste! {
+        $crate::pastey::paste! {
             pub fn $fn_name() -> $crate::solvers::Solvers {
                 let mut solvers = $crate::solvers::Solvers::default();
                 $(
