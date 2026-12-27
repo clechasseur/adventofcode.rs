@@ -204,6 +204,3 @@ _run_solutions bin_name *extra_args:
 
 # Run AoC solutions executable
 aoc *extra_args: (_run_solutions "aoclp_solutions" extra_args)
-
-# Run CodingQuest.io solutions executable
-cq *extra_args: (_run_solutions "codingquest_clp_solutions" extra_args)
