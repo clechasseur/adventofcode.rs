@@ -5,9 +5,11 @@
 //! [`Input`]: crate::aoc::Input
 
 use std::error::Error;
-use std::fs::{create_dir_all, read_to_string, rename, write};
+use std::fs::{DirEntry, create_dir_all, read_dir, read_to_string, remove_file, rename, write};
 use std::path::{Path, PathBuf, absolute};
 use std::str::FromStr;
+
+use anyhow::anyhow;
 
 use crate::anyhow::Context;
 
@@ -36,7 +38,11 @@ impl DiskCache {
         let path = absolute(path).with_context(|| "failed to get absolute cache path")?;
         create_dir_all(&path).with_context(|| "failed to create cache directory")?;
 
-        Ok(Self { path })
+        let cache = Self { path };
+        cache.commit_all()?;
+        cache.cleanup_all()?;
+
+        Ok(cache)
     }
 
     /// Returns the value stored in the cache for the given key.
@@ -56,30 +62,18 @@ impl DiskCache {
         T: FromStr,
         <T as FromStr>::Err: Error + Send + Sync + 'static,
     {
-        let file_path = self.path_for(key.as_ref(), CACHE_FILE_EXT);
-        let pc_file_path = self.path_for(key.as_ref(), CACHE_FILE_PC_EXT);
-        if pc_file_path.is_file() {
-            rename(&pc_file_path, &file_path).with_context(|| {
-                format!(
-                    "failed to rename pre-commit cache file for key '{}' from '{}' to '{}",
-                    key.as_ref(),
-                    pc_file_path.display(),
-                    file_path.display(),
-                )
-            })?;
-        }
+        let key = key.as_ref();
 
+        let file_path = self.commit(key)?;
         if !file_path.is_file() {
             return Ok(None);
         }
 
         Ok(Some(
             read_to_string(file_path)
-                .with_context(|| format!("failed to read cache file for key '{}'", key.as_ref()))?
+                .with_context(|| format!("failed to read cache file for key '{key}'"))?
                 .parse()
-                .with_context(|| {
-                    format!("failed to parse cache file for key '{}'", key.as_ref())
-                })?,
+                .with_context(|| format!("failed to parse cache file for key '{key}'"))?,
         ))
     }
 
@@ -93,43 +87,113 @@ impl DiskCache {
         T: TryInto<String>,
         <T as TryInto<String>>::Error: Error + Send + Sync + 'static,
     {
-        let data = value.try_into().with_context(|| {
-            format!("failed to convert cache value for key '{}' to string", key.as_ref())
-        })?;
+        let key = key.as_ref();
+        let data = value
+            .try_into()
+            .with_context(|| format!("failed to convert cache value for key '{key}' to string"))?;
 
         let tmp_file_path = self.path_for(key.as_ref(), CACHE_FILE_TMP_EXT);
         write(&tmp_file_path, data).with_context(|| {
-            format!(
-                "failed to write cache file for key '{}' to '{}",
-                key.as_ref(),
-                tmp_file_path.display(),
-            )
+            format!("failed to write cache file for key '{key}' to '{}'", tmp_file_path.display(),)
         })?;
 
-        let pc_file_path = self.path_for(key.as_ref(), CACHE_FILE_PC_EXT);
-        rename(&tmp_file_path, &pc_file_path).with_context(|| {
-            format!(
-                "failed to rename temp cache file for key '{}' from '{}' to '{}",
-                key.as_ref(),
-                tmp_file_path.display(),
-                pc_file_path.display(),
-            )
-        })?;
-
-        let file_path = self.path_for(key.as_ref(), CACHE_FILE_EXT);
-        rename(&pc_file_path, &file_path).with_context(|| {
-            format!(
-                "failed to rename pre-commit cache file for key '{}' from '{}' to '{}",
-                key.as_ref(),
-                tmp_file_path.display(),
-                file_path.display(),
-            )
-        })?;
+        self.precommit(key)?;
+        let _ = self.commit(key)?;
 
         Ok(())
     }
 
     fn path_for(&self, key: &str, ext: &str) -> PathBuf {
         self.path.join(key).with_added_extension(ext)
+    }
+
+    fn key_from_file<P>(path: P, ext: &str) -> Option<String>
+    where
+        P: AsRef<Path>,
+    {
+        let path = path.as_ref();
+        if !path.is_file() {
+            return None;
+        }
+
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .and_then(|name| name.strip_suffix(ext))
+            .map(<_>::into)
+    }
+
+    fn keys(
+        &self,
+        ext: &str,
+    ) -> crate::Result<impl Iterator<Item = crate::Result<(String, DirEntry)>>> {
+        Ok(read_dir(&self.path)
+            .with_context(|| "failed to iterate cache keys")?
+            .filter_map(|res| match res.map(|e| (Self::key_from_file(e.path(), ext), e)) {
+                Ok((Some(key), e)) => Some(Ok((key, e))),
+                Ok((None, _)) => None,
+                Err(_) => Some(Err(anyhow!("failed to iterate cache keys"))),
+            }))
+    }
+
+    fn precommit(&self, key: &str) -> crate::Result<()> {
+        let tmp_file_path = self.path_for(key.as_ref(), CACHE_FILE_TMP_EXT);
+        let pc_file_path = self.path_for(key.as_ref(), CACHE_FILE_PC_EXT);
+        rename(&tmp_file_path, &pc_file_path).with_context(|| {
+            format!(
+                "failed to rename temp cache file for key '{key}' from '{}' to '{}",
+                tmp_file_path.display(),
+                pc_file_path.display(),
+            )
+        })?;
+
+        Ok(())
+    }
+
+    fn commit(&self, key: &str) -> crate::Result<PathBuf> {
+        let file_path = self.path_for(key.as_ref(), CACHE_FILE_EXT);
+        let pc_file_path = self.path_for(key.as_ref(), CACHE_FILE_PC_EXT);
+        if pc_file_path.is_file() {
+            rename(&pc_file_path, &file_path).with_context(|| {
+                format!(
+                    "failed to rename pre-commit cache file for key '{key}' from '{}' to '{}",
+                    pc_file_path.display(),
+                    file_path.display(),
+                )
+            })?;
+        }
+
+        Ok(file_path)
+    }
+
+    fn commit_all(&self) -> crate::Result<()> {
+        for key in self.keys(CACHE_FILE_PC_EXT)? {
+            let (key, _) = key?;
+            let _ = self.commit(&key)?;
+        }
+
+        Ok(())
+    }
+
+    fn cleanup(&self, key: &str) -> crate::Result<()> {
+        let tmp_file_path = self.path_for(key.as_ref(), CACHE_FILE_TMP_EXT);
+        if tmp_file_path.is_file() {
+            remove_file(&tmp_file_path).with_context(|| {
+                format!(
+                    "failed to delete leftover temp cache file for key '{key}' at '{}'",
+                    tmp_file_path.display(),
+                )
+            })?;
+        }
+
+        Ok(())
+    }
+
+    fn cleanup_all(&self) -> crate::Result<()> {
+        for key in self.keys(CACHE_FILE_TMP_EXT)? {
+            let (key, _) = key?;
+            self.cleanup(&key)?;
+        }
+
+        Ok(())
     }
 }
