@@ -10,7 +10,7 @@ Add `aoclp` to your dependencies:
 
 ```toml
 [dependencies]
-aoclp = "0.1.0"
+aoclp = "1.0.0"
 ```
 
 or by running:

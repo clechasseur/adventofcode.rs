@@ -4,7 +4,7 @@ members = ["aoclp", "aoclp_solutions"]
 default-members = ["aoclp_solutions"]
 
 [workspace.package]
-version = "0.1.0"
+version = "1.0.0"
 authors = [ "Charles Lechasseur <shiftingbeard@outlook.com>" ]
 
 license = "MIT"

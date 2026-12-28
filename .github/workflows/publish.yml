@@ -1,10 +1,9 @@
 name: Publish to crates.io
 
 on:
-  # TODO re-enable once project is set up properly if you have crates to publish, otherwise remove the workflow
-  #release:
-  #  types:
-  #    - published
+  release:
+    types:
+      - published
   workflow_dispatch:
 
 jobs:
