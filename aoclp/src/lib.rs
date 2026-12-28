@@ -1,4 +1,4 @@
-//! Helper library for Advent of Code.
+//! Helper library for [Advent of Code].
 //!
 //! ## Features
 //!
@@ -19,6 +19,7 @@
 //! same kind of design as a Production-ready crate. Please do not use this crate to solve
 //! Advent of Code puzzles in Production 😉
 //!
+//! [Advent of Code]: https://adventofcode.com/
 //! [`Input`]: aoc::Input
 //! [`Pt`]: positioning::pt::Pt
 //! [`Pt3d`]: positioning::pt_3d::Pt3d

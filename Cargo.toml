@@ -3,6 +3,14 @@ resolver = "3"
 members = ["aoclp", "aoclp_solutions"]
 default-members = ["aoclp_solutions"]
 
+[workspace.package]
+version = "0.1.0"
+authors = [ "Charles Lechasseur <shiftingbeard@outlook.com>" ]
+
+license = "MIT"
+
+repository = "https://github.com/clechasseur/adventofcode.rs"
+
 [workspace.dependencies]
 # Used by aoclp:
 anyhow = "1.0.105"
