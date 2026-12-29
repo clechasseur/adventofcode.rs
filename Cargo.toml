@@ -12,7 +12,7 @@ license = "MIT"
 repository = "https://github.com/clechasseur/adventofcode.rs"
 
 [workspace.dependencies]
-# Used by aoclp:
+# aoclp dependencies:
 anyhow = "1.0.105"
 itertools = "0.16.0"
 num = "0.4.3"
@@ -21,7 +21,12 @@ regex = "1.13.2"
 reqwest = "0.13.5"
 strum = { version = "0.28.0", features = ["derive"] }
 
-# Others:
+# aoclp dev-dependencies:
+assert_matches = "1.5.0"
+rstest = "0.29.1"
+tempfile = "3.27.0"
+
+# aoclp_solutions dependencies:
 bit-vec = "0.10.2"
 clap = "4.6.10"
 derive-where = "1.7.0"

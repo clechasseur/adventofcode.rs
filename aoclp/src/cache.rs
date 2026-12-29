@@ -5,6 +5,7 @@
 //! [`Input`]: crate::aoc::Input
 
 use std::error::Error;
+use std::fmt::Debug;
 use std::fs::{DirEntry, create_dir_all, read_dir, read_to_string, remove_file, rename, write};
 use std::path::{Path, PathBuf, absolute};
 use std::str::FromStr;
@@ -107,25 +108,10 @@ impl DiskCache {
         self.path.join(key).with_added_extension(ext)
     }
 
-    fn key_from_file<P>(path: P, ext: &str) -> Option<String>
-    where
-        P: AsRef<Path>,
-    {
-        let path = path.as_ref();
-        if !path.is_file() {
-            return None;
-        }
-
-        path.file_name()
-            .and_then(|name| name.to_str())
-            .and_then(|name| name.strip_suffix(ext))
-            .map(<_>::into)
-    }
-
     fn keys(
         &self,
         ext: &str,
-    ) -> crate::Result<impl Iterator<Item = crate::Result<(String, DirEntry)>>> {
+    ) -> crate::Result<impl Iterator<Item = crate::Result<(String, DirEntry)>> + Debug> {
         Ok(read_dir(&self.path)
             .with_context(|| "failed to iterate cache keys")?
             .filter_map(|res| match res.map(|e| (Self::key_from_file(e.path(), ext), e)) {
@@ -195,5 +181,101 @@ impl DiskCache {
         }
 
         Ok(())
+    }
+
+    fn key_from_file<P>(path: P, ext: &str) -> Option<String>
+    where
+        P: AsRef<Path>,
+    {
+        let path = path.as_ref();
+        if !path.is_file() {
+            return None;
+        }
+
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .and_then(|name| name.strip_suffix(ext))
+            .map(<_>::into)
+    }
+}
+
+#[cfg(test)]
+#[cfg_attr(coverage_nightly, coverage(off))]
+mod tests {
+    use assert_matches::assert_matches;
+    use rstest::rstest;
+    use tempfile::{TempDir, tempdir};
+
+    use super::*;
+
+    fn temp_cache() -> (TempDir, DiskCache) {
+        let temp_dir = tempdir().expect("failed to create temp cache directory");
+        let disk_cache = DiskCache::new(temp_dir.path()).expect("failed to create temp disk cache");
+        (temp_dir, disk_cache)
+    }
+
+    mod keys {
+        use super::*;
+
+        const TMP_KEY: &str = "tmp";
+        const PC_KEY: &str = "pc";
+        const COMMITTED_KEY: &str = "committed";
+        const NON_KEY: &str = "non";
+
+        fn temp_cache_with_files() -> (TempDir, DiskCache) {
+            let (temp_dir, disk_cache) = temp_cache();
+
+            write(
+                temp_dir
+                    .path()
+                    .join(format!("{TMP_KEY}{CACHE_FILE_TMP_EXT}")),
+                TMP_KEY,
+            )
+            .unwrap();
+            write(temp_dir.path().join(format!("{PC_KEY}{CACHE_FILE_PC_EXT}")), PC_KEY).unwrap();
+            write(
+                temp_dir
+                    .path()
+                    .join(format!("{COMMITTED_KEY}{CACHE_FILE_EXT}")),
+                COMMITTED_KEY,
+            )
+            .unwrap();
+            write(temp_dir.path().join(format!("{NON_KEY}.i64")), NON_KEY).unwrap();
+
+            (temp_dir, disk_cache)
+        }
+
+        #[rstest]
+        #[case::temp_files_ext(CACHE_FILE_TMP_EXT, TMP_KEY)]
+        #[case::precommitted_files_ext(CACHE_FILE_PC_EXT, PC_KEY)]
+        #[case::committed_files_ext(CACHE_FILE_EXT, COMMITTED_KEY)]
+        fn with(#[case] ext: &str, #[case] expected_key: &str) {
+            let (_temp_dir, cache) = temp_cache_with_files();
+
+            let keys: Vec<(_, _)> = cache.keys(ext).unwrap().collect::<Result<_, _>>().unwrap();
+            assert_eq!(1, keys.len());
+
+            let (actual_key, _) = &keys[0];
+            assert_eq!(expected_key, actual_key);
+        }
+
+        mod errors {
+            use std::io;
+
+            use super::*;
+
+            #[test]
+            fn cache_directory_disappears_before_iteration() {
+                let (temp_dir, cache) = temp_cache();
+                drop(temp_dir);
+
+                let keys = cache.keys(CACHE_FILE_EXT);
+                assert_matches!(keys, Err(err) => {
+                    assert_matches!(err.downcast_ref::<io::Error>(), Some(err) => {
+                        assert_eq!(io::ErrorKind::NotFound, err.kind());
+                    });
+                });
+            }
+        }
     }
 }
