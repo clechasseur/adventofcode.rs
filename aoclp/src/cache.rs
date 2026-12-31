@@ -24,9 +24,9 @@ pub struct DiskCache {
     path: PathBuf,
 }
 
-const CACHE_FILE_EXT: &str = ".txt";
-const CACHE_FILE_TMP_EXT: &str = ".txt.tmp";
-const CACHE_FILE_PC_EXT: &str = ".txt.pc";
+const CACHE_FILE_EXT: &str = "txt";
+const CACHE_FILE_TMP_EXT: &str = "txt.tmp";
+const CACHE_FILE_PC_EXT: &str = "txt.pc";
 
 impl DiskCache {
     /// Creates a new disk cache storing data in the given directory.
@@ -57,11 +57,11 @@ impl DiskCache {
     /// | Key is in the cache       | `Ok(Some(data))` |
     /// | Key is not in the cache   | `Ok(None)`       |
     /// | Error occurs loading data | `Err(error)`     |
-    pub fn get<K, T>(&self, key: K) -> crate::Result<Option<T>>
+    pub fn get<K, V>(&self, key: K) -> crate::Result<Option<V>>
     where
         K: AsRef<str>,
-        T: FromStr,
-        <T as FromStr>::Err: Error + Send + Sync + 'static,
+        V: FromStr,
+        <V as FromStr>::Err: Error + Send + Sync + 'static,
     {
         let key = key.as_ref();
 
@@ -82,11 +82,11 @@ impl DiskCache {
     /// data associated with that key is overwritten.
     ///
     /// The key is used as file name to store the data, so must be a legal file name.
-    pub fn set<K, T>(&self, key: K, value: T) -> crate::Result<()>
+    pub fn set<K, V>(&self, key: K, value: V) -> crate::Result<()>
     where
         K: AsRef<str>,
-        T: TryInto<String>,
-        <T as TryInto<String>>::Error: Error + Send + Sync + 'static,
+        V: TryInto<String>,
+        <V as TryInto<String>>::Error: Error + Send + Sync + 'static,
     {
         let key = key.as_ref();
         let data = value
@@ -195,6 +195,7 @@ impl DiskCache {
         path.file_name()
             .and_then(|name| name.to_str())
             .and_then(|name| name.strip_suffix(ext))
+            .and_then(|name| name.strip_suffix("."))
             .map(<_>::into)
     }
 }
@@ -202,16 +203,123 @@ impl DiskCache {
 #[cfg(test)]
 #[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
+    use std::io;
+
     use assert_matches::assert_matches;
     use rstest::rstest;
     use tempfile::{TempDir, tempdir};
 
     use super::*;
 
+    #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash, thiserror::Error)]
+    enum TestError {
+        #[error("test error")]
+        Test,
+    }
+
     fn temp_cache() -> (TempDir, DiskCache) {
         let temp_dir = tempdir().expect("failed to create temp cache directory");
         let disk_cache = DiskCache::new(temp_dir.path()).expect("failed to create temp disk cache");
         (temp_dir, disk_cache)
+    }
+
+    mod get {
+        use super::*;
+
+        const KEY: &str = "k";
+
+        #[test]
+        fn existing() {
+            let (_temp_dir, cache) = temp_cache();
+            write(cache.path_for(KEY, CACHE_FILE_EXT), KEY).unwrap();
+
+            let value = cache.get::<_, String>(KEY);
+            assert_matches!(value, Ok(Some(v)) if v == KEY);
+        }
+
+        #[test]
+        fn absent() {
+            let (_temp_dir, cache) = temp_cache();
+
+            let value = cache.get::<_, String>(KEY);
+            assert_matches!(value, Ok(None));
+        }
+
+        mod errors {
+            use super::*;
+
+            #[test]
+            fn parse() {
+                let (_temp_dir, cache) = temp_cache();
+                write(cache.path_for(KEY, CACHE_FILE_EXT), KEY).unwrap();
+
+                let value = cache.get::<_, i64>(KEY);
+                assert!(value.is_err());
+            }
+        }
+    }
+
+    mod set {
+        use super::*;
+
+        const KEY: &str = "k";
+
+        #[test]
+        fn new_value() {
+            let (_temp_dir, cache) = temp_cache();
+
+            assert!(cache.set(KEY, "one").is_ok());
+            let actual = cache.get::<_, String>(KEY);
+            assert_matches!(actual, Ok(Some(v)) if v == "one");
+        }
+
+        #[test]
+        fn overwritten_value() {
+            let (_temp_dir, cache) = temp_cache();
+
+            assert!(cache.set(KEY, "one").is_ok());
+            assert!(cache.set(KEY, "two").is_ok());
+            let actual = cache.get::<_, String>(KEY);
+            assert_matches!(actual, Ok(Some(v)) if v == "two");
+        }
+
+        mod errors {
+            use super::*;
+
+            #[derive(Debug, Copy, Clone)]
+            struct Unconvertible;
+
+            impl TryFrom<Unconvertible> for String {
+                type Error = TestError;
+
+                fn try_from(_value: Unconvertible) -> Result<Self, Self::Error> {
+                    Err(Self::Error::Test)
+                }
+            }
+
+            #[test]
+            fn conversion() {
+                let (_temp_dir, cache) = temp_cache();
+
+                let res = cache.set(KEY, Unconvertible);
+                assert_matches!(res, Err(err) => {
+                    assert_matches!(err.downcast_ref::<TestError>(), Some(TestError::Test));
+                });
+            }
+
+            #[test]
+            fn write() {
+                let (temp_dir, cache) = temp_cache();
+                drop(temp_dir);
+
+                let res = cache.set(KEY, "one");
+                assert_matches!(res, Err(err) => {
+                    assert_matches!(err.downcast_ref::<io::Error>(), Some(err) => {
+                        assert_eq!(io::ErrorKind::NotFound, err.kind());
+                    });
+                });
+            }
+        }
     }
 
     mod keys {
@@ -223,26 +331,18 @@ mod tests {
         const NON_KEY: &str = "non";
 
         fn temp_cache_with_files() -> (TempDir, DiskCache) {
-            let (temp_dir, disk_cache) = temp_cache();
+            let (temp_dir, cache) = temp_cache();
 
-            write(
-                temp_dir
-                    .path()
-                    .join(format!("{TMP_KEY}{CACHE_FILE_TMP_EXT}")),
-                TMP_KEY,
-            )
-            .unwrap();
-            write(temp_dir.path().join(format!("{PC_KEY}{CACHE_FILE_PC_EXT}")), PC_KEY).unwrap();
-            write(
-                temp_dir
-                    .path()
-                    .join(format!("{COMMITTED_KEY}{CACHE_FILE_EXT}")),
-                COMMITTED_KEY,
-            )
-            .unwrap();
-            write(temp_dir.path().join(format!("{NON_KEY}.i64")), NON_KEY).unwrap();
+            write(cache.path_for(TMP_KEY, CACHE_FILE_TMP_EXT), TMP_KEY).unwrap();
+            write(cache.path_for(PC_KEY, CACHE_FILE_PC_EXT), PC_KEY).unwrap();
+            write(cache.path_for(COMMITTED_KEY, CACHE_FILE_EXT), COMMITTED_KEY).unwrap();
+            write(cache.path_for(NON_KEY, "aoclp"), NON_KEY).unwrap();
 
-            (temp_dir, disk_cache)
+            (temp_dir, cache)
+        }
+
+        fn keys_vec(cache: &DiskCache, ext: &str) -> Vec<(String, DirEntry)> {
+            cache.keys(ext).unwrap().collect::<Result<_, _>>().unwrap()
         }
 
         #[rstest]
@@ -252,7 +352,7 @@ mod tests {
         fn with(#[case] ext: &str, #[case] expected_key: &str) {
             let (_temp_dir, cache) = temp_cache_with_files();
 
-            let keys: Vec<(_, _)> = cache.keys(ext).unwrap().collect::<Result<_, _>>().unwrap();
+            let keys = keys_vec(&cache, ext);
             assert_eq!(1, keys.len());
 
             let (actual_key, _) = &keys[0];
@@ -260,8 +360,6 @@ mod tests {
         }
 
         mod errors {
-            use std::io;
-
             use super::*;
 
             #[test]
@@ -276,6 +374,40 @@ mod tests {
                     });
                 });
             }
+        }
+    }
+
+    mod recovery {
+        use super::*;
+
+        const TMP_KEY: &str = "tmp";
+        const PC_KEY: &str = "pc";
+        const COMMITTED_KEY: &str = "committed";
+        const NON_KEY: &str = "non";
+
+        #[test]
+        fn initial() {
+            let temp_dir = tempdir().unwrap();
+
+            let write = |key, ext| {
+                write(temp_dir.path().join(key).with_extension(ext), key).unwrap();
+            };
+
+            write(TMP_KEY, CACHE_FILE_TMP_EXT);
+            write(PC_KEY, CACHE_FILE_PC_EXT);
+            write(COMMITTED_KEY, CACHE_FILE_EXT);
+            write(NON_KEY, "aoclp");
+
+            let cache = DiskCache::new(temp_dir.path());
+            assert!(cache.is_ok());
+
+            let key_exists = |key, ext| temp_dir.path().join(key).with_extension(ext).is_file();
+
+            assert!(!key_exists(TMP_KEY, CACHE_FILE_TMP_EXT));
+            assert!(!key_exists(PC_KEY, CACHE_FILE_PC_EXT));
+            assert!(key_exists(PC_KEY, CACHE_FILE_EXT));
+            assert!(key_exists(COMMITTED_KEY, CACHE_FILE_EXT));
+            assert!(key_exists(NON_KEY, "aoclp"));
         }
     }
 }

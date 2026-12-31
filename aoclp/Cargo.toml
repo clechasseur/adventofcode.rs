@@ -46,3 +46,4 @@ strum = { workspace = true, features = ["derive"] }
 assert_matches = { workspace = true }
 rstest = { workspace = true }
 tempfile = { workspace = true }
+thiserror = { workspace = true }
