@@ -25,8 +25,7 @@ pub struct DiskCache {
 }
 
 const CACHE_FILE_EXT: &str = "txt";
-const CACHE_FILE_TMP_EXT: &str = "txt.tmp";
-const CACHE_FILE_PC_EXT: &str = "txt.pc";
+const CACHE_FILE_TMP_EXT: &str = "tmp";
 
 impl DiskCache {
     /// Creates a new disk cache storing data in the given directory.
@@ -40,8 +39,7 @@ impl DiskCache {
         create_dir_all(&path).with_context(|| "failed to create cache directory")?;
 
         let cache = Self { path };
-        cache.commit_all()?;
-        cache.cleanup_all()?;
+        cache.cleanup()?;
 
         Ok(cache)
     }
@@ -65,7 +63,7 @@ impl DiskCache {
     {
         let key = key.as_ref();
 
-        let file_path = self.commit(key)?;
+        let file_path = self.path_for(key, CACHE_FILE_EXT);
         if !file_path.is_file() {
             return Ok(None);
         }
@@ -98,8 +96,14 @@ impl DiskCache {
             format!("failed to write cache file for key '{key}' to '{}'", tmp_file_path.display(),)
         })?;
 
-        self.precommit(key)?;
-        let _ = self.commit(key)?;
+        let file_path = self.path_for(key, CACHE_FILE_EXT);
+        rename(&tmp_file_path, &file_path).with_context(|| {
+            format!(
+                "failed to rename temp cache file for key '{key}' from '{}' to '{}",
+                tmp_file_path.display(),
+                file_path.display(),
+            )
+        })?;
 
         Ok(())
     }
@@ -121,63 +125,16 @@ impl DiskCache {
             }))
     }
 
-    fn precommit(&self, key: &str) -> crate::Result<()> {
-        let tmp_file_path = self.path_for(key.as_ref(), CACHE_FILE_TMP_EXT);
-        let pc_file_path = self.path_for(key.as_ref(), CACHE_FILE_PC_EXT);
-        rename(&tmp_file_path, &pc_file_path).with_context(|| {
-            format!(
-                "failed to rename temp cache file for key '{key}' from '{}' to '{}",
-                tmp_file_path.display(),
-                pc_file_path.display(),
-            )
-        })?;
-
-        Ok(())
-    }
-
-    fn commit(&self, key: &str) -> crate::Result<PathBuf> {
-        let file_path = self.path_for(key.as_ref(), CACHE_FILE_EXT);
-        let pc_file_path = self.path_for(key.as_ref(), CACHE_FILE_PC_EXT);
-        if pc_file_path.is_file() {
-            rename(&pc_file_path, &file_path).with_context(|| {
-                format!(
-                    "failed to rename pre-commit cache file for key '{key}' from '{}' to '{}",
-                    pc_file_path.display(),
-                    file_path.display(),
-                )
-            })?;
-        }
-
-        Ok(file_path)
-    }
-
-    fn commit_all(&self) -> crate::Result<()> {
-        for key in self.keys(CACHE_FILE_PC_EXT)? {
+    fn cleanup(&self) -> crate::Result<()> {
+        for key in self.keys(CACHE_FILE_TMP_EXT)? {
             let (key, _) = key?;
-            let _ = self.commit(&key)?;
-        }
-
-        Ok(())
-    }
-
-    fn cleanup(&self, key: &str) -> crate::Result<()> {
-        let tmp_file_path = self.path_for(key.as_ref(), CACHE_FILE_TMP_EXT);
-        if tmp_file_path.is_file() {
+            let tmp_file_path = self.path_for(key.as_ref(), CACHE_FILE_TMP_EXT);
             remove_file(&tmp_file_path).with_context(|| {
                 format!(
                     "failed to delete leftover temp cache file for key '{key}' at '{}'",
                     tmp_file_path.display(),
                 )
             })?;
-        }
-
-        Ok(())
-    }
-
-    fn cleanup_all(&self) -> crate::Result<()> {
-        for key in self.keys(CACHE_FILE_TMP_EXT)? {
-            let (key, _) = key?;
-            self.cleanup(&key)?;
         }
 
         Ok(())
@@ -325,17 +282,15 @@ mod tests {
     mod keys {
         use super::*;
 
-        const TMP_KEY: &str = "tmp";
-        const PC_KEY: &str = "pc";
-        const COMMITTED_KEY: &str = "committed";
-        const NON_KEY: &str = "non";
+        const KEY: &str = "k";
+        const TMP_KEY: &str = "tmp_k";
+        const NON_KEY: &str = "non_k";
 
         fn temp_cache_with_files() -> (TempDir, DiskCache) {
             let (temp_dir, cache) = temp_cache();
 
             write(cache.path_for(TMP_KEY, CACHE_FILE_TMP_EXT), TMP_KEY).unwrap();
-            write(cache.path_for(PC_KEY, CACHE_FILE_PC_EXT), PC_KEY).unwrap();
-            write(cache.path_for(COMMITTED_KEY, CACHE_FILE_EXT), COMMITTED_KEY).unwrap();
+            write(cache.path_for(KEY, CACHE_FILE_EXT), KEY).unwrap();
             write(cache.path_for(NON_KEY, "aoclp"), NON_KEY).unwrap();
 
             (temp_dir, cache)
@@ -347,8 +302,7 @@ mod tests {
 
         #[rstest]
         #[case::temp_files_ext(CACHE_FILE_TMP_EXT, TMP_KEY)]
-        #[case::precommitted_files_ext(CACHE_FILE_PC_EXT, PC_KEY)]
-        #[case::committed_files_ext(CACHE_FILE_EXT, COMMITTED_KEY)]
+        #[case::committed_files_ext(CACHE_FILE_EXT, KEY)]
         fn with(#[case] ext: &str, #[case] expected_key: &str) {
             let (_temp_dir, cache) = temp_cache_with_files();
 
@@ -380,13 +334,12 @@ mod tests {
     mod recovery {
         use super::*;
 
-        const TMP_KEY: &str = "tmp";
-        const PC_KEY: &str = "pc";
-        const COMMITTED_KEY: &str = "committed";
-        const NON_KEY: &str = "non";
+        const KEY: &str = "k";
+        const TMP_KEY: &str = "tmp_k";
+        const NON_KEY: &str = "non_k";
 
         #[test]
-        fn initial() {
+        fn cleanup() {
             let temp_dir = tempdir().unwrap();
 
             let write = |key, ext| {
@@ -394,8 +347,7 @@ mod tests {
             };
 
             write(TMP_KEY, CACHE_FILE_TMP_EXT);
-            write(PC_KEY, CACHE_FILE_PC_EXT);
-            write(COMMITTED_KEY, CACHE_FILE_EXT);
+            write(KEY, CACHE_FILE_EXT);
             write(NON_KEY, "aoclp");
 
             let cache = DiskCache::new(temp_dir.path());
@@ -404,9 +356,7 @@ mod tests {
             let key_exists = |key, ext| temp_dir.path().join(key).with_extension(ext).is_file();
 
             assert!(!key_exists(TMP_KEY, CACHE_FILE_TMP_EXT));
-            assert!(!key_exists(PC_KEY, CACHE_FILE_PC_EXT));
-            assert!(key_exists(PC_KEY, CACHE_FILE_EXT));
-            assert!(key_exists(COMMITTED_KEY, CACHE_FILE_EXT));
+            assert!(key_exists(KEY, CACHE_FILE_EXT));
             assert!(key_exists(NON_KEY, "aoclp"));
         }
     }
