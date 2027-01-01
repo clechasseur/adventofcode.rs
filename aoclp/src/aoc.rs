@@ -2,6 +2,8 @@
 //!
 //! To fetch puzzle data, see [`Input`].
 
+mod detail;
+
 use std::env;
 use std::env::VarError;
 use std::path::PathBuf;
@@ -14,6 +16,7 @@ use reqwest::blocking::Client;
 use reqwest::header::COOKIE;
 
 use crate::anyhow::anyhow;
+use crate::aoc::detail::throttle;
 use crate::cache::DiskCache;
 
 /// Default [`separators`] used by [`Input`] when splitting input data lines into parts.
@@ -869,6 +872,9 @@ impl<'a> Input<'a> {
         {
             return Ok(input);
         }
+
+        // Don't hit AoC servers too often
+        throttle();
 
         let client = Client::builder()
             .user_agent(Self::http_user_agent())
