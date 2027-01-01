@@ -35,7 +35,7 @@ fn input() -> Vec<i64> {
 }
 ```
 
-For more information, see [`Input`](https://docs.rs/aoclp/latest/aoclp/struct.Input.html).
+For more information, see [`Input`](https://docs.rs/aoclp/latest/aoclp/aoc/struct.Input.html).
 
 ## Building a solvers CLI application
 
@@ -47,6 +47,15 @@ For an example, see [this project](https://github.com/clechasseur/adventofcode.r
 
 This library includes several helpers for common tasks in AoC solutions.
 For more information, refer to [the docs](https://docs.rs/aoclp).
+
+## Advent of Code automation guidelines
+
+This crate does follow the [automation guidelines](https://www.reddit.com/r/adventofcode/wiki/faqs/automation/) on the `/r/adventofcode` community wiki. Specifically:
+
+- Outbound calls are throttled to every **2** minutes in [`Input`](https://docs.rs/aoclp/latest/aoclp/aoc/struct.Input.html)
+- Once inputs are downloaded, they are cached locally
+- If you suspect your input is corrupted, you can manually request a fresh copy using [`Input::force`](https://docs.rs/aoclp/1.0.0/aoclp/aoc/struct.Input.html#method.force)
+- The `User-Agent` header used by [`Input`](https://docs.rs/aoclp/latest/aoclp/aoc/struct.Input.html) points to this repository and its author
 
 ## Minimum Rust version
 

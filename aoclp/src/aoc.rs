@@ -2,6 +2,8 @@
 //!
 //! To fetch puzzle data, see [`Input`].
 
+mod detail;
+
 use std::env;
 use std::env::VarError;
 use std::path::PathBuf;
@@ -14,6 +16,7 @@ use reqwest::blocking::Client;
 use reqwest::header::COOKIE;
 
 use crate::anyhow::anyhow;
+use crate::aoc::detail::throttle;
 use crate::cache::DiskCache;
 
 /// Default [`separators`] used by [`Input`] when splitting input data lines into parts.
@@ -158,6 +161,11 @@ pub struct PuzzleId {
 /// named `.aoclp` (see [`DEFAULT_CACHE_PATH`]). It is possible to override this path by setting
 /// the [`AOCLP_CACHE_PATH`] environment variable.
 ///
+/// ### Throttling of requests
+///
+/// In order to comply with the [AoC automation guidelines], this will only fetch puzzle input once
+/// every **2** minutes (except if the data is in the cache).
+///
 /// [`for_puzzle`]: Self::for_puzzle
 /// [`into_string`]: Self::into_string
 /// [`for_example`]: Self::for_example
@@ -170,6 +178,7 @@ pub struct PuzzleId {
 /// [`separators`]: Self::separators
 /// [`try_lines_into`]: Self::try_lines_into
 /// [`AOCLP_CACHE_PATH`]: CACHE_PATH_ENV_VAR
+/// [AoC automation guidelines]: https://github.com/clechasseur/adventofcode.rs/tree/main/aoclp#advent-of-code-automation-guidelines
 #[derive(Debug, Clone)]
 pub struct Input<'a> {
     puzzle: Option<PuzzleId>,
@@ -870,6 +879,9 @@ impl<'a> Input<'a> {
             return Ok(input);
         }
 
+        // Don't hit AoC servers too often
+        throttle();
+
         let client = Client::builder()
             .user_agent(Self::http_user_agent())
             .build()
@@ -926,7 +938,10 @@ impl<'a> Input<'a> {
     }
 
     fn http_user_agent() -> String {
-        format!("clechasseur/{}@{}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
+        format!(
+            "github.com/clechasseur/{}/tree/main/aoclp by shiftingbeard@outlook.com",
+            env!("CARGO_PKG_NAME")
+        )
     }
 }
 

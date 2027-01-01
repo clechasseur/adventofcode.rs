@@ -41,3 +41,9 @@ pastey = { workspace = true }
 regex = { workspace = true }
 reqwest = { workspace = true, features = ["blocking"] }
 strum = { workspace = true, features = ["derive"] }
+
+[dev-dependencies]
+assert_matches = { workspace = true }
+rstest = { workspace = true }
+tempfile = { workspace = true }
+thiserror = { workspace = true }
