@@ -4,7 +4,7 @@ use std::thread::sleep;
 use std::time::{Duration, Instant};
 
 const MS_BETWEEN_REQUESTS_ENV_VAR: &str = "AOCLP_MS_BETWEEN_REQUESTS";
-const DEFAULT_SLEEP_TIME: Duration = Duration::from_secs(60);
+const DEFAULT_SLEEP_TIME: Duration = Duration::from_mins(2);
 
 fn sleep_time() -> Duration {
     match env::var(MS_BETWEEN_REQUESTS_ENV_VAR) {
